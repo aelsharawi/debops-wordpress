@@ -2,14 +2,20 @@
 
 # DebOps for WordPress
 
-"DebOps for WordPress" is a tool that gives anyone in the WordPress community
-access to a fast and secure WordPress server. It's meant to be easy to use and
-require little to no system administrator knowledge.
+**Legacy configuration only. Do not use this stack for new deployments.**
+The commands below are historical instructions. The WordPress dependencies
+target obsolete PHP and HHVM releases.
 
-It takes care of everything for you. It does more than just install WordPress for you. It
-also takes care of all server configuration and maintenance tasks.
+The HHVM role now checks for an already installed Debian package before
+writing either configuration file. It no longer installs HHVM, adds a
+package source or imports an APT key. The old repository and key variables
+have no effect. A missing or partially installed package stops this role,
+including in check mode. The read-only check requires Ansible 2.2 or later.
+Other roles may have run before this check.
 
-All that you need to do is type in two commands (after installation) and wait for the magic to happen.
+Existing hosts retain their old package sources, keys and software.
+Inventory those separately and plan migration to a supported PHP runtime.
+Do not disable certificate or package signature checks to revive the old feed.
 
 ## Documentation
 

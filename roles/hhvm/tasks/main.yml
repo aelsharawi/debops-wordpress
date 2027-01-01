@@ -1,29 +1,16 @@
 ---
 
-# ---- Install and configure HHVM server ----
-
-- name: Get upstream APT GPG key
-  apt_key:
-    id: '{{ hhvm_upstream_key }}'
-    keyserver: '{{ ansible_local.core.keyserver
-                   if (ansible_local|d() and ansible_local.core|d() and
-                       ansible_local.core.keyserver)
-                   else "hkp://pool.sks-keyservers.net" }}'
-    state: 'present'
-
-- name: Configure upstream APT repository
-  apt_repository:
-    repo: '{{ hhvm_upstream_repository }}'
-    state: 'present'
-    update_cache: True
-
-- name: Install required packages
-  apt:
-    name: '{{ item }}'
-    state: 'present'
-    install_recommends: False
-  with_flattened:
-    - 'hhvm'
+# Configuration only. Never add an external APT source, import a global
+# signing key or install an obsolete runtime on a new host.
+- name: Check for an existing HHVM package without changing the host
+  command: dpkg-query --status hhvm
+  register: hhvm_installed_package
+  changed_when: false
+  check_mode: false
+  failed_when: >-
+    hhvm_installed_package.rc != 0 or
+    ('Status: install ok installed' not in hhvm_installed_package.stdout_lines and
+     'Status: hold ok installed' not in hhvm_installed_package.stdout_lines)
 
 - name: Configure php.ini for HHVM
   template:
